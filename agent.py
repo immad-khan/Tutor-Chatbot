@@ -24,19 +24,37 @@ def create_agent(model, tools, system_prompt):
         prompt=system_prompt
     )
 
-# ── Step 3: Mini Exercise 1 ───────────────────────────────────────
+# ── Step 3: Create Tutor Agent ────────────────────────────────────
 tutor_agent = create_agent(
     model=llm,
     tools=[],   # No tools yet
     system_prompt="You are a cheerful science tutor for beginners. Explain concepts simply with examples. Encourage curiosity!"
 )
 
-response = tutor_agent.invoke({
-    "messages": [
-        {"role": "user", "content": "Explain gravity simply"},
-        {"role": "user", "content": "How does this apply on the Moon?"}
-    ]
-})
+# ── Step 4: Interactive Terminal Interface ─────────────────────────
+print("🔬 Science Tutor Agent")
+print("=" * 50)
+print("Ask me anything about science! Type 'exit' to quit.\n")
 
-print("🔬 Tutor's Answer:")
-print(response["messages"][-1].content)
+try:
+    while True:
+        user_input = input("You: ").strip()
+        
+        if user_input.lower() in ['exit', 'quit', 'q']:
+            print("Goodbye! Keep learning! 👋")
+            break
+        
+        if not user_input:
+            continue
+        
+        response = tutor_agent.invoke({
+            "messages": [
+                {"role": "user", "content": user_input}
+            ]
+        })
+        
+        print("\n🔬 Tutor's Answer:")
+        print(response["messages"][-1].content)
+        print()
+except EOFError:
+    print("\nGoodbye! Keep learning! 👋")
